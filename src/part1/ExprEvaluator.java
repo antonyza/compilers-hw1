@@ -12,7 +12,18 @@ public class ExprEvaluator {
         lookahead = in.read();
     }
 
-    public int evaluate() throws IOException, ParseError {
-        return 0;
+    public String evaluate() throws IOException, ParseError {
+        return "";
+    }
+
+    private void consume(int symbol) throws IOException, ParseError {
+        if (lookahead == symbol)
+            lookahead = in.read();
+        else
+            throw new ParseError();
+    }
+
+    private boolean isLetter(int c) {
+        return (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z');
     }
 }

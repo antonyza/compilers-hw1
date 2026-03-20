@@ -1,0 +1,125 @@
+1) (αρχική)
+exp -> str
+     | exp op exp
+     | (exp)
+
+op -> /
+    | **
+
+str -> char
+     | char str
+
+char -> a-z
+      | A-Z
+
+
+2) (προτεραιότητες)
+exp -> term / exp        # (δεξια προσεταιριστικότητα)
+     | term
+
+term -> term ** factor   # (αριστερή)
+      | factor
+
+factor -> (exp)
+        | str
+
+str -> char
+     | char str
+
+char -> a-z
+      | A-Z
+
+
+3) (απαλοιφή αριστερής αναδρομής και παραγοντοποιηση)
+1. exp -> term expTail
+
+2. expTail -> / exp
+3.          | ε
+
+4. term -> factor termTail
+
+5. termTail -> ** factor termTail
+6.           | ε
+
+7. factor -> (exp)
+8.         | str
+
+9. str -> char strTail
+
+10. strTail -> str
+11.          | ε
+
+12. char -> a-z
+13.       | A-Z
+
+
+
+FIRST SETS:
+FIRST(1) = {(, a-z, A-Z}
+FIRST(2) = {/}
+FIRST(3) = {ε}
+FIRST(4) = {(, a-z, A-Z}
+FIRST(5) = {*}
+FIRST(6) = {ε}
+FIRST(7) = {(}
+FIRST(8) = {a-z, A-Z}
+FIRST(9) = {a-z, A-Z}
+FIRST(10) = {a-z, A-Z}
+FIRST(11) = {ε}
+FIRST(12) = {a-z}
+FIRST(13) = {A-Z}
+
+
+
+FOLLOW SETS:
+FOLLOW(exp) = {), $}
+FOLLOW(expTail) = {), $}
+FOLLOW(term) = {/, ), $}
+FOLLOW(termTail) = {/, ), $}
+FOLLOW(factor) = {*, /, ), $}
+FOLLOW(str) = {*, /, ), $}
+FOLLOW(strTail) = {*, /, ), $}
+FOLLOW(char) = {a-z, A-Z, *, /, ), $}
+
+
+
+FIRST+ SETS:
+FIRST+(1) = {(, a-z, A-Z}
+
+FIRST+(2) = {/}
+FIRST+(3) = {), $}
+
+FIRST+(4) = {(, a-z, A-Z}
+
+FIRST+(5) = {*}
+FIRST+(6) = {/, ), $}
+
+FIRST+(7) = {(}
+FIRST+(8) = {a-z, A-Z}
+
+FIRST+(9) = {a-z, A-Z}
+
+FIRST+(10) = {a-z, A-Z}
+FIRST+(11) = {*, /, ), $}
+
+FIRST(12) = {a-z}
+FIRST(13) = {A-Z}
+
+Οι κανόνες με τα ίδια μη-τερματικά στο αριστερό μέλος έχουν FIRST+ sets ξένα μεταξύ τους άρα η γραμματική είναι LL(1)
+
+
+
+LOOK-AHEAD TABLE:
+(κενά κελιά = parse error)
+
+--------------------------------------------------------
+         |  $  |  a-z  |  A-Z  |  (  |  )  |  /  |  *  |
+exp      |     |   1   |   1   |  1  |     |     |     |
+expTail  |  3  |       |       |     |  3  |  2  |     |
+term     |     |   4   |   4   |  4  |     |     |     |
+termTail |  6  |       |       |     |  6  |  6  |  5  |
+factor   |     |   8   |   8   |  7  |     |     |     |
+str      |     |   9   |   9   |     |     |     |     |
+strTail  | 11  |   10  |   10  |     |  11 |  11 |  11 |
+char     |     |   12  |   13  |     |     |     |     |
+--------------------------------------------------------
