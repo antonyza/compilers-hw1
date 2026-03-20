@@ -13,6 +13,67 @@ public class ExprEvaluator {
     }
 
     public String evaluate() throws IOException, ParseError {
+        String value = exp();
+
+        if (lookahead != -1 && lookahead != '\n')
+            throw new ParseError();
+
+        return value;
+    }
+
+    private String exp() throws IOException, ParseError {
+        if (lookahead == '(' || isLetter(lookahead)) {
+            consume(lookahead);
+
+            String term = term();
+            String expTail = expTail();
+
+            // remove expTail suffix if it is a suffix
+            if (term.endsWith(expTail)){
+                return term.substring(0, term.length() - expTail.length());
+            }else{
+                return term;
+            }
+        }else{
+            throw new ParseError();
+        }
+    }
+
+    private String term() throws IOException, ParseError {
+        if (isLetter(lookahead) || lookahead == '(') {
+            consume(lookahead);
+
+            String factor = factor();
+            String termTail = termTail();
+
+            return factor + termTail;
+        }else{
+            throw new ParseError();
+        }
+    }
+
+    private String expTail() throws IOException, ParseError {
+        if (lookahead == '/') {
+            consume(lookahead);
+
+            String exp = exp();
+
+            return exp;
+        }else if (lookahead == ')') {
+            consume(lookahead);
+            return "";
+        }else if (lookahead == -1){
+            return "";
+        }else{
+            throw new ParseError();
+        }
+    }
+
+    private String factor() throws IOException, ParseError {
+        return "";
+    }
+
+    private String termTail() throws IOException, ParseError {
         return "";
     }
 
