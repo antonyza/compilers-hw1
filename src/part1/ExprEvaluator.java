@@ -46,7 +46,7 @@ public class ExprEvaluator {
             String factor = factor();
             String termTail = termTail();
 
-            return factor + termTail;
+            return factor + termTail + termTail; // concatenate twice
         }else{
             throw new ParseError();
         }
@@ -70,11 +70,75 @@ public class ExprEvaluator {
     }
 
     private String factor() throws IOException, ParseError {
-        return "";
+        if (isLetter(lookahead)) {
+            consume(lookahead);
+
+            String str = str();
+
+            return str;
+        }else if (lookahead == '(') {
+            consume(lookahead);
+
+            String exp = exp();
+
+            consume(')');
+
+            return exp;
+        }else{
+            throw new ParseError();
+        }
     }
 
     private String termTail() throws IOException, ParseError {
-        return "";
+        if (lookahead == -1 || lookahead == ')' || lookahead == '/'){
+            return "";
+        }else if (lookahead == '*') {
+            consume(lookahead);
+            consume('*');
+
+            String factor = factor();
+            String termTail = termTail();
+
+            return factor;
+        }else{
+            throw new ParseError();
+        }
+    }
+
+    private String str() throws IOException, ParseError{
+        if (isLetter(lookahead)) {
+            consume(lookahead);
+
+            String charr = charr();
+            String strTail = strTail();
+
+            return charr + strTail; // concatenate
+        }else{
+            throw new ParseError();
+        }
+    }
+
+    private String charr() throws IOException, ParseError{
+        if (isLetter(lookahead)) {
+            int charr = lookahead;
+            consume(lookahead);
+
+            return String.valueOf(charr); // return the char read
+        }else{
+            throw new ParseError();
+        }
+    }
+
+    private String strTail() throws IOException, ParseError{
+        if (isLetter(lookahead)) {
+            String str =  str();
+
+            return str;
+        }else if (lookahead == -1 || lookahead == ')' || lookahead == '/' || lookahead == '*'){
+            return "";
+        }else{
+            throw new ParseError();
+        }
     }
 
     private void consume(int symbol) throws IOException, ParseError {
