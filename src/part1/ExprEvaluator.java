@@ -15,16 +15,15 @@ public class ExprEvaluator {
     public String evaluate() throws IOException, ParseError {
         String value = exp();
 
-        if (lookahead != -1 && lookahead != '\n')
+        if (!isEOF(lookahead)) {
             throw new ParseError();
+        }
 
         return value;
     }
 
     private String exp() throws IOException, ParseError {
         if (lookahead == '(' || isLetter(lookahead)) {
-            consume(lookahead);
-
             String term = term();
             String expTail = expTail();
 
@@ -41,12 +40,10 @@ public class ExprEvaluator {
 
     private String term() throws IOException, ParseError {
         if (isLetter(lookahead) || lookahead == '(') {
-            consume(lookahead);
-
             String factor = factor();
             String termTail = termTail();
 
-            return factor + termTail + termTail; // concatenate twice
+            return factor + termTail;
         }else{
             throw new ParseError();
         }
@@ -60,9 +57,8 @@ public class ExprEvaluator {
 
             return exp;
         }else if (lookahead == ')') {
-            consume(lookahead);
             return "";
-        }else if (lookahead == -1){
+        }else if (isEOF(lookahead)) {
             return "";
         }else{
             throw new ParseError();
@@ -71,8 +67,6 @@ public class ExprEvaluator {
 
     private String factor() throws IOException, ParseError {
         if (isLetter(lookahead)) {
-            consume(lookahead);
-
             String str = str();
 
             return str;
@@ -90,16 +84,16 @@ public class ExprEvaluator {
     }
 
     private String termTail() throws IOException, ParseError {
-        if (lookahead == -1 || lookahead == ')' || lookahead == '/'){
+        if (isEOF(lookahead) || lookahead == ')' || lookahead == '/'){
             return "";
         }else if (lookahead == '*') {
             consume(lookahead);
             consume('*');
 
-            String factor = factor();
+            String rightFactor = factor();
             String termTail = termTail();
 
-            return factor;
+            return rightFactor + rightFactor + termTail; // like a queue of double concatenations
         }else{
             throw new ParseError();
         }
@@ -107,8 +101,6 @@ public class ExprEvaluator {
 
     private String str() throws IOException, ParseError{
         if (isLetter(lookahead)) {
-            consume(lookahead);
-
             String charr = charr();
             String strTail = strTail();
 
@@ -123,7 +115,7 @@ public class ExprEvaluator {
             int charr = lookahead;
             consume(lookahead);
 
-            return String.valueOf(charr); // return the char read
+            return Character.toString((char) charr); // return the char read
         }else{
             throw new ParseError();
         }
@@ -134,7 +126,7 @@ public class ExprEvaluator {
             String str =  str();
 
             return str;
-        }else if (lookahead == -1 || lookahead == ')' || lookahead == '/' || lookahead == '*'){
+        }else if (isEOF(lookahead) || lookahead == ')' || lookahead == '/' || lookahead == '*'){
             return "";
         }else{
             throw new ParseError();
@@ -150,5 +142,9 @@ public class ExprEvaluator {
 
     private boolean isLetter(int c) {
         return (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z');
+    }
+
+    private boolean isEOF(int c){
+        return c == -1 || c == '\n' || c == '\r';
     }
 }
