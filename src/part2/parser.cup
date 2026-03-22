@@ -43,6 +43,61 @@ precedence left PLUS;
 /**
  *  The Grammar Rules
  */
+
+program    ::= decl_list:d expr_list:e      {:
+                                            System.out.println("public class Main {");
+
+                                            System.out.println(d);
+
+                                            System.out.println("    public static void main(String[] args) {");
+                                            System.out.print(e);
+                                            System.out.println("    }");
+
+                                            System.out.println("}");
+                                            :}
+
+             | expr_list:e                  {:
+                                            System.out.println("public class Main {");
+
+                                            System.out.println("    public static void main(String[] args) {");
+                                            System.out.print(e);
+                                            System.out.println("    }");
+
+                                            System.out.println("}");
+                                            :}
+;
+
+
+
+
+decl_list  ::= decl_list:dl decl:d          {: RESULT = dl + '\n' + d; :}
+             | decl:d                       {: RESULT = d;             :}
+;
+
+decl       ::= IDENTIFIER:id LPAREN param_list:pl RPAREN LBRACE expr:e RBRACE {:
+                                                                               RESULT = "public static String " + id + "(" + pl + ") {\n" +
+                                                                                        "return " + e + ";\n" +
+                                                                                        "}\n";
+                                                                              :}
+             | IDENTIFIER:id LPAREN RPAREN LBRACE expr:e RBRACE               {:
+                                                                               RESULT = "public static String " + id + "() {\n" +
+                                                                                        "return " + e + ";\n" +
+                                                                                        "}\n";
+                                                                               :}
+;
+
+param_list ::= param_list:pl COMMA IDENTIFIER:id {: RESULT = pl + ", " + id; :}
+             | IDENTIFIER:id                     {: RESULT = id; :}
+;
+
+
+
+
+
+
+
+
+
 expr_list ::= expr_list expr:e SEMI         {: System.out.println(e);:}
             | expr:e SEMI                   {: System.out.println(e);:}
 ;
@@ -53,4 +108,4 @@ expr      ::= expr:e1 PLUS  expr:e2         {: RESULT = e1+e2;       :}
   	         %prec UMINUS
              | LPAREN expr:e RPAREN	        {: RESULT = e;           :}
              | NUMBER:n	                    {: RESULT = n;           :}
-             ;
+;
