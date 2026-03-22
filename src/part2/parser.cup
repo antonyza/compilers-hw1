@@ -1,5 +1,3 @@
-package part2;
-
 import java_cup.runtime.*;
 
 /**
@@ -24,7 +22,7 @@ terminal           IF, ELSE, PREFIX, SUFFIX, PLUS, LPAREN, RPAREN, LBRACE, RBRAC
 terminal String    IDENTIFIER, STRING_LITERAL;
 
 /*  Non terminals */
-non terminal String program, func_list, func, param_list, expr_list, expr, arg_list;
+non terminal String program, func_list, func, expr_list, expr, arg_list;
 
 
 
@@ -48,13 +46,13 @@ precedence left PLUS;
 
 // with functions and without functions
 program    ::= func_list:fl expr_list:el      {:
-                                            System.out.println("public class Main {");
+                                            System.out.println("public class Output {");
 
                                             System.out.println(fl);
 
-                                            System.out.println("    public static void main(String[] args) {");
+                                            System.out.println("   public static void main(String[] args) {");
                                             System.out.print(el);
-                                            System.out.println("    }");
+                                            System.out.println("   }");
 
                                             System.out.println("}");
                                             :}
@@ -78,20 +76,17 @@ func_list  ::= func_list:fl func:f          {: RESULT = fl + '\n' + f; :}
 ;
 
 // params and no params
-func       ::= IDENTIFIER:id LPAREN param_list:pl RPAREN LBRACE expr:e RBRACE {:
-                                                                               RESULT = "public static String " + id + "(" + pl + ") {\n" +
-                                                                                        "return " + e + ";\n" +
-                                                                                        "}\n";
-                                                                              :}
+func       ::= IDENTIFIER:id LPAREN arg_list:al RPAREN LBRACE expr:e RBRACE {:
+                                                                               String params = "String " + al.replace(", ", ", String ");
+                                                                               RESULT = "   public static String " + id + "(" + params + ") {\n" +
+                                                                                        "       return " + e + ";\n" +
+                                                                                        "   }\n";
+                                                                              :} // add String type to args/params
              | IDENTIFIER:id LPAREN RPAREN LBRACE expr:e RBRACE               {:
-                                                                               RESULT = "public static String " + id + "() {\n" +
-                                                                                        "return " + e + ";\n" +
-                                                                                        "}\n";
+                                                                               RESULT = "   public static String " + id + "() {\n" +
+                                                                                        "       return " + e + ";\n" +
+                                                                                        "   }\n";
                                                                                :}
-;
-
-param_list ::= param_list:pl COMMA IDENTIFIER:id           {: RESULT = pl + ", " + id; :}
-             | IDENTIFIER:id                               {: RESULT = id; :}
 ;
 
 
@@ -100,15 +95,16 @@ param_list ::= param_list:pl COMMA IDENTIFIER:id           {: RESULT = pl + ", "
 
 // main body (expr_list) and expressions
 expr_list ::= expr_list:el expr:e         {: RESULT = el +
-                                                      "System.out.println(" + e + ");\n"; :}
-            | expr:e                      {: RESULT = "System.out.println(" + e + ");\n"; :}
+                                                      "       System.out.println(" + e + ");\n"; :}
+            | expr:e                      {: RESULT = "       System.out.println(" + e + ");\n"; :}
 ;
 expr      ::= STRING_LITERAL:s                           {: RESULT = s; :}
+            | IDENTIFIER:id                              {: RESULT = id; :}
             | IDENTIFIER:id LPAREN arg_list:al RPAREN    {: RESULT = id + "(" + al + ")"; :} // function call with arguments
             | IDENTIFIER:id LPAREN RPAREN                {: RESULT = id + "()"; :} // function call without arguments
             | expr:e1 PLUS expr:e2                       {: RESULT = e1 + " + " + e2; :} // plus operation
-            | IF LPAREN expr:e1 PREFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".startsWith(" + e2 + ") ? " + e3 + " : " + e4; :} // prefix
-            | IF LPAREN expr:e1 SUFFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".endssWith(" + e2 + ") ? " + e3 + " : " + e4; :} // suffix
+            | IF LPAREN expr:e1 PREFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".startsWith(" + e1 + ") ? " + e3 + " : " + e4; :} // prefix
+            | IF LPAREN expr:e1 SUFFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".endssWith(" + e1 + ") ? " + e3 + " : " + e4; :} // suffix
 ;
 
 arg_list  ::= arg_list:al COMMA expr:e    {: RESULT = al + ", " + e; :}
