@@ -36,6 +36,8 @@ WhiteSpace     = {LineTerminator} | [ \t\f]
 
 Identifier     = [a-zA-Z_][a-zA-Z0-9_]*
 
+StringLiteral  = \"([^\\\"]|\\.)*\"   // from stack overflow
+
 %%
 /* ------------------------Lexical Rules Section---------------------- */
 
@@ -47,11 +49,15 @@ Identifier     = [a-zA-Z_][a-zA-Z0-9_]*
  "+"      { return symbol(sym.PLUS); }
  "("      { return symbol(sym.LPAREN); }
  ")"      { return symbol(sym.RPAREN); }
+ "{"      { return symbol(sym.LBRACE); }
+ "}"      { return symbol(sym.RBRACE); }
  ","      { return symbol(sym.COMMA); }
 }
 
 
-{dec_int_lit} { return symbol(sym.NUMBER, new Integer(yytext())); }
+{StringLiteral} { return symbol(sym.STRING_LITERAL, yytext()); }
+
+{Identifier} { return symbol(sym.IDENTIFIER, yytext()); }
 
 {WhiteSpace} { /* do nothing */ }
 
