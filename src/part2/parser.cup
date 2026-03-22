@@ -22,7 +22,7 @@ terminal           IF, ELSE, PREFIX, SUFFIX, PLUS, LPAREN, RPAREN, LBRACE, RBRAC
 terminal String    IDENTIFIER, STRING_LITERAL;
 
 /*  Non terminals */
-non terminal String program, decl_list, decl, expr_list, expr, param_list, param;
+non terminal String program, func_list, func, param_list, param, expr_list, expr, arg_list;
 
 
 
@@ -44,23 +44,24 @@ precedence left PLUS;
  *  The Grammar Rules
  */
 
-program    ::= decl_list:d expr_list:e      {:
+// with functions and without functions
+program    ::= func_list:fl expr_list:el      {:
                                             System.out.println("public class Main {");
 
-                                            System.out.println(d);
+                                            System.out.println(fl);
 
                                             System.out.println("    public static void main(String[] args) {");
-                                            System.out.print(e);
+                                            System.out.print(el);
                                             System.out.println("    }");
 
                                             System.out.println("}");
                                             :}
 
-             | expr_list:e                  {:
+             | expr_list:el                  {:
                                             System.out.println("public class Main {");
 
                                             System.out.println("    public static void main(String[] args) {");
-                                            System.out.print(e);
+                                            System.out.print(el);
                                             System.out.println("    }");
 
                                             System.out.println("}");
@@ -70,11 +71,12 @@ program    ::= decl_list:d expr_list:e      {:
 
 
 
-decl_list  ::= decl_list:dl decl:d          {: RESULT = dl + '\n' + d; :}
-             | decl:d                       {: RESULT = d;             :}
+func_list  ::= func_list:fl func:f          {: RESULT = fl + '\n' + f; :}
+             | func:f                       {: RESULT = f;             :}
 ;
 
-decl       ::= IDENTIFIER:id LPAREN param_list:pl RPAREN LBRACE expr:e RBRACE {:
+// params and no params
+func       ::= IDENTIFIER:id LPAREN param_list:pl RPAREN LBRACE expr:e RBRACE {:
                                                                                RESULT = "public static String " + id + "(" + pl + ") {\n" +
                                                                                         "return " + e + ";\n" +
                                                                                         "}\n";
@@ -86,26 +88,27 @@ decl       ::= IDENTIFIER:id LPAREN param_list:pl RPAREN LBRACE expr:e RBRACE {:
                                                                                :}
 ;
 
-param_list ::= param_list:pl COMMA IDENTIFIER:id {: RESULT = pl + ", " + id; :}
-             | IDENTIFIER:id                     {: RESULT = id; :}
+param_list ::= param_list:pl COMMA IDENTIFIER:id           {: RESULT = pl + ", " + id; :}
+             | IDENTIFIER:id                               {: RESULT = id; :}
 ;
 
 
 
 
 
-
-
-
-
-expr_list ::= expr_list expr:e SEMI         {: System.out.println(e);:}
-            | expr:e SEMI                   {: System.out.println(e);:}
+// main body (expr_list) and expressions
+expr_list ::= expr_list:el expr:e         {: RESULT = el +
+                                                      "System.out.println(" + e + ");\n"; :}
+            | expr:e                      {: RESULT = "System.out.println(" + e + ");\n"; :}
 ;
-expr      ::= expr:e1 PLUS  expr:e2         {: RESULT = e1+e2;       :}
-             | expr:e1 MINUS expr:e2        {: RESULT = e1-e2;       :}
-             | expr:e1 TIMES expr:e2        {: RESULT = e1*e2;       :}
-             | MINUS expr:e                 {: RESULT = -e;          :}
-  	         %prec UMINUS
-             | LPAREN expr:e RPAREN	        {: RESULT = e;           :}
-             | NUMBER:n	                    {: RESULT = n;           :}
+expr      ::= STRING_LITERAL:s                           {: RESULT = s; :}
+            | IDENTIFIER:id LPAREN arg_list:al RPAREN    {: RESULT = id + "(" + al + ")"; :} // function call with arguments
+            | IDENTIFIER:id LPAREN RPAREN                {: RESULT = id + "()"; :} // function call without arguments
+            | expr:e1 PLUS expr:e2                       {: RESULT = e1 + " + " + e2; :} // plus operation
+            | IF LPAREN expr:e1 PREFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".startsWith(" + e2 + ") ? " + e3 + " : " + e4; :} // prefix
+            | IF LPAREN expr:e1 SUFFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".endssWith(" + e2 + ") ? " + e3 + " : " + e4; :} // suffix
+;
+
+arg_list  ::= arg_list:al COMMA expr:e    {: RESULT = al + ", " + e; :}
+            | expr:e                      {: RESULT = e; :}
 ;

@@ -25,7 +25,6 @@ import java_cup.runtime.*;
 %}
 
 
-
 /*
   Macro Declarations
 */
@@ -36,7 +35,10 @@ WhiteSpace     = {LineTerminator} | [ \t\f]
 
 Identifier     = [a-zA-Z_][a-zA-Z0-9_]*
 
-StringLiteral  = \"([^\\\"]|\\.)*\"   // from stack overflow
+StringLiteral  = \"([^\\\"]|\\.)*\"   /* from stack overflow */
+
+
+
 
 %%
 /* ------------------------Lexical Rules Section---------------------- */
