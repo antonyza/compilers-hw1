@@ -1,3 +1,5 @@
+package part2;
+
 import java_cup.runtime.*;
 
 /**
@@ -22,7 +24,7 @@ terminal           IF, ELSE, PREFIX, SUFFIX, PLUS, LPAREN, RPAREN, LBRACE, RBRAC
 terminal String    IDENTIFIER, STRING_LITERAL;
 
 /*  Non terminals */
-non terminal String program, func_list, func, param_list, param, expr_list, expr, arg_list;
+non terminal String program, func_list, func, param_list, expr_list, expr, arg_list;
 
 
 
