@@ -44,7 +44,7 @@ precedence left PLUS;
  *  The Grammar Rules
  */
 
-// with functions and without functions
+// a program may be with or without functions (declarations) and will have expressions
 program    ::= func_list:fl expr_list:el      {:
                                             System.out.println("public class Output {");
 
@@ -58,7 +58,7 @@ program    ::= func_list:fl expr_list:el      {:
                                             :}
 
              | expr_list:el                  {:
-                                            System.out.println("public class Main {");
+                                            System.out.println("public class Output {");
 
                                             System.out.println("    public static void main(String[] args) {");
                                             System.out.print(el);
@@ -89,7 +89,9 @@ func       ::= IDENTIFIER:id LPAREN arg_list:al RPAREN LBRACE expr:e RBRACE {:
                                                                                :}
 ;
 
-
+arg_list  ::= arg_list:al COMMA expr:e    {: RESULT = al + ", " + e; :}
+            | expr:e                      {: RESULT = e; :}
+;
 
 
 
@@ -99,14 +101,10 @@ expr_list ::= expr_list:el expr:e         {: RESULT = el +
             | expr:e                      {: RESULT = "       System.out.println(" + e + ");\n"; :}
 ;
 expr      ::= STRING_LITERAL:s                           {: RESULT = s; :}
-            | IDENTIFIER:id                              {: RESULT = id; :}
+            | IDENTIFIER:id                              {: RESULT = id; :} // for functions
             | IDENTIFIER:id LPAREN arg_list:al RPAREN    {: RESULT = id + "(" + al + ")"; :} // function call with arguments
             | IDENTIFIER:id LPAREN RPAREN                {: RESULT = id + "()"; :} // function call without arguments
             | expr:e1 PLUS expr:e2                       {: RESULT = e1 + " + " + e2; :} // plus operation
-            | IF LPAREN expr:e1 PREFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".startsWith(" + e1 + ") ? " + e3 + " : " + e4; :} // prefix
-            | IF LPAREN expr:e1 SUFFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = e2 + ".endssWith(" + e1 + ") ? " + e3 + " : " + e4; :} // suffix
-;
-
-arg_list  ::= arg_list:al COMMA expr:e    {: RESULT = al + ", " + e; :}
-            | expr:e                      {: RESULT = e; :}
+            | IF LPAREN expr:e1 PREFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = "(" + e2 + ".startsWith(" + e1 + ") ? " + e3 + " : " + e4 + ")"; :} // prefix
+            | IF LPAREN expr:e1 SUFFIX expr:e2 RPAREN expr:e3 ELSE expr:e4     {: RESULT = "(" + e2 + ".endsWith(" + e1 + ") ? " + e3 + " : " + e4 + ")"; :} // suffix
 ;
