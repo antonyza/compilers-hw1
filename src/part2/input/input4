@@ -1,0 +1,32 @@
+is_special(s) {
+    if ("extra" prefix s)
+        if ("ordinary" suffix s)
+            "Very Special"
+        else
+            "Just Extra"
+    else
+        if ("ordinary" suffix s)
+            "Just Ordinary"
+        else
+            if ("apple" prefix s)
+                "Apple!"
+            else
+                "Normal"
+}
+
+wrap(text, bracket) {
+    bracket + text + bracket
+}
+
+analyze(word, mode) {
+    if (mode prefix "verbose")
+        "Analysis of " + word + ": " + is_special(word)
+    else
+        is_special(word)
+}
+
+analyze("extraordinary", "verbose")
+analyze("extra" + "something", "v")
+wrap(analyze("appleordinary", "simple"), "---")
+wrap(analyze("apple", "simple"), "---")
+wrap(analyze("orange", "simple"), "---")

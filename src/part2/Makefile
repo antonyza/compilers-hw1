@@ -1,12 +1,26 @@
+JFLEX = java -jar ../jflex-full-1.9.1.jar
+CUP = java -jar ../java-cup-11b.jar
+CUPR = ../java-cup-11b-runtime.jar:.
+
+
 all: compile
 
-compile:
-	java -jar ../jflex-full-1.9.1.jar scanner.flex
-	java -jar ../java-cup-11b.jar -interface -parser Parser parser.cup
-	javac -cp ../java-cup-11b-runtime.jar *.java
+Scanner.java: scanner.flex
+	$(JFLEX) scanner.flex
 
-execute:
-	@java -cp ../java-cup-11b-runtime.jar:. Main > Output.java
+Parser.java sym.java: parser.cup
+	$(CUP) -interface -parser Parser parser.cup
+
+compile: Scanner.java Parser.java sym.java
+	javac -cp $(CUPR) Main.java Scanner.java Parser.java sym.java
+
+execute: compile
+	@java -cp $(CUPR) Main > Output.java
+
+test: execute
+	javac Output.java
+	@echo "\nOutput is:"
+	@java Output
 
 clean:
-	rm -f *.class *~ Parser.java Scanner.java sym.java Output.*
+	rm -f *.class *~ Parser.java Scanner.java sym.java Output.java
