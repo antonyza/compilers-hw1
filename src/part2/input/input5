@@ -1,0 +1,7 @@
+"JohnJohnJohnJohn"
+"John" + "Doe"
+"George" + "George" + "George"
+if ("George" suffix "GeorgeGeorge")
+    "Yes"
+else
+    "No"

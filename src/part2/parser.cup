@@ -46,7 +46,7 @@ precedence left PLUS;
 
 // a program may be with or without functions (declarations) and will have expressions
 program    ::= func_list:fl expr_list:el      {:
-                                            System.out.println("public class Output {");
+                                            System.out.println("public class Main {");
 
                                             System.out.println(fl);
 
@@ -58,7 +58,7 @@ program    ::= func_list:fl expr_list:el      {:
                                             :}
 
              | expr_list:el                  {:
-                                            System.out.println("public class Output {");
+                                            System.out.println("public class Main {");
 
                                             System.out.println("    public static void main(String[] args) {");
                                             System.out.print(el);

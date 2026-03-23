@@ -1,5 +1,3 @@
-package part1;
-
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -56,9 +54,7 @@ public class ExprEvaluator {
             String exp = exp();
 
             return exp;
-        }else if (lookahead == ')') {
-            return "";
-        }else if (isEOF(lookahead)) {
+        }else if (lookahead == ')' || isEOF(lookahead)) {
             return "";
         }else{
             throw new ParseError();
@@ -93,7 +89,7 @@ public class ExprEvaluator {
             String rightFactor = factor();
             String termTail = termTail();
 
-            return rightFactor + rightFactor + termTail; // like a queue of double concatenations
+            return rightFactor + rightFactor + termTail; // like a queue of double concatenations returning to term() caller
         }else{
             throw new ParseError();
         }

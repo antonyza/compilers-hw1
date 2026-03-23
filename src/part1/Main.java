@@ -1,5 +1,3 @@
-package part1;
-
 import java.io.IOException;
 
 public class Main {

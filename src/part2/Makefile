@@ -12,15 +12,15 @@ Parser.java sym.java: parser.cup
 	$(CUP) -interface -parser Parser parser.cup
 
 compile: Scanner.java Parser.java sym.java
-	javac -cp $(CUPR) Main.java Scanner.java Parser.java sym.java
+	javac -cp $(CUPR) Translator.java Scanner.java Parser.java sym.java
 
 execute: compile
-	@java -cp $(CUPR) Main > Output.java
+	@java -cp $(CUPR) Translator > Main.java
 
 test: execute
-	javac Output.java
+	javac Main.java
 	@echo "\nOutput is:"
-	@java Output
+	@java Main
 
 clean:
-	rm -f *.class *~ Parser.java Scanner.java sym.java Output.java
+	rm -f *.class *~ Parser.java Scanner.java sym.java Main.java
