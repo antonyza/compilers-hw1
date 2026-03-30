@@ -10,6 +10,9 @@ public class ExprEvaluator {
         lookahead = in.read();
     }
 
+    // entry point (exp -> term expTail)
+    // generally following the lookahead table in the LL1_grammar file for each non-terminal
+    // consuming only at rules which have terminals
     public String evaluate() throws IOException, ParseError {
         String value = exp();
 
@@ -20,12 +23,13 @@ public class ExprEvaluator {
         return value;
     }
 
+    // exp -> term expTail
     private String exp() throws IOException, ParseError {
         if (lookahead == '(' || isLetter(lookahead)) {
             String term = term();
             String expTail = expTail();
 
-            // remove expTail suffix if it is a suffix
+            // expTail has / so remove expTail suffix if it is a suffix (handles / right-assosiativity since expTail may call exp again)
             if (term.endsWith(expTail)){
                 return term.substring(0, term.length() - expTail.length());
             }else{
@@ -36,42 +40,45 @@ public class ExprEvaluator {
         }
     }
 
+    // term -> factor termTail
     private String term() throws IOException, ParseError {
         if (isLetter(lookahead) || lookahead == '(') {
             String factor = factor();
             String termTail = termTail();
 
-            return factor + termTail;
+            return factor + termTail; // termTail has the processed ** factors
         }else{
             throw new ParseError();
         }
     }
 
+    // expTail -> / exp | ε
     private String expTail() throws IOException, ParseError {
-        if (lookahead == '/') {
-            consume(lookahead);
+        if (lookahead == '/') { // expTail -> / exp
+            consume(lookahead); // / terminal
 
             String exp = exp();
 
             return exp;
-        }else if (lookahead == ')' || isEOF(lookahead)) {
+        }else if (lookahead == ')' || isEOF(lookahead)) { // expTail -> ε
             return "";
         }else{
             throw new ParseError();
         }
     }
 
+    // factor -> (exp) | str
     private String factor() throws IOException, ParseError {
-        if (isLetter(lookahead)) {
+        if (isLetter(lookahead)) { // factor -> str
             String str = str();
 
             return str;
-        }else if (lookahead == '(') {
-            consume(lookahead);
+        }else if (lookahead == '(') { // factor -> (exp)
+            consume(lookahead); // ( terminal
 
             String exp = exp();
 
-            consume(')');
+            consume(')'); // ) terminal
 
             return exp;
         }else{
@@ -79,11 +86,12 @@ public class ExprEvaluator {
         }
     }
 
+    // termTail -> ** factor termTail | ε
     private String termTail() throws IOException, ParseError {
-        if (isEOF(lookahead) || lookahead == ')' || lookahead == '/'){
+        if (isEOF(lookahead) || lookahead == ')' || lookahead == '/'){ // termTail -> ε
             return "";
-        }else if (lookahead == '*') {
-            consume(lookahead);
+        }else if (lookahead == '*') { // termTail -> ** factor termTail
+            consume(lookahead); // * terminal
             consume('*');
 
             String rightFactor = factor();
@@ -95,6 +103,7 @@ public class ExprEvaluator {
         }
     }
 
+    // str -> char strTal
     private String str() throws IOException, ParseError{
         if (isLetter(lookahead)) {
             String charr = charr();
@@ -106,10 +115,11 @@ public class ExprEvaluator {
         }
     }
 
+    // char -> a-z | A-Z
     private String charr() throws IOException, ParseError{
         if (isLetter(lookahead)) {
             int charr = lookahead;
-            consume(lookahead);
+            consume(lookahead); // letters are terminals
 
             return Character.toString((char) charr); // return the char read
         }else{
@@ -117,12 +127,13 @@ public class ExprEvaluator {
         }
     }
 
+    // strTail -> str | ε
     private String strTail() throws IOException, ParseError{
-        if (isLetter(lookahead)) {
+        if (isLetter(lookahead)) { // strTail -> str
             String str =  str();
 
             return str;
-        }else if (isEOF(lookahead) || lookahead == ')' || lookahead == '/' || lookahead == '*'){
+        }else if (isEOF(lookahead) || lookahead == ')' || lookahead == '/' || lookahead == '*'){ // strTail -> ε
             return "";
         }else{
             throw new ParseError();
