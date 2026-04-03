@@ -1,6 +1,9 @@
 # String Parser and Translator
 Implementation of a LL(1) parser for a string evaluator and a translator to Java for a simple language.
 
+## Academic Info:
+Αντώνιος Ζαχαράκης (Α.Μ: 1115202300047)
+
 ## How to run:
 ### Part 1:
 To compile and execute the string evaluator:
