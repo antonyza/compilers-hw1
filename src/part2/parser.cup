@@ -66,6 +66,16 @@ program    ::= func_list:fl expr_list:el      {:
 
                                             System.out.println("}");
                                             :}
+             | func_list:fl                 {:
+                                            System.out.println("public class Main {");
+
+                                            System.out.println(fl);
+
+                                            System.out.println("    public static void main(String[] args) {");
+                                            System.out.println("    }");
+
+                                            System.out.println("}");
+                                            :}
 ;
 
 
