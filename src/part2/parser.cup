@@ -81,7 +81,7 @@ func       ::= IDENTIFIER:id LPAREN arg_list:al RPAREN LBRACE expr:e RBRACE {:
                                                                                RESULT = "   public static String " + id + "(" + params + ") {\n" +
                                                                                         "       return " + e + ";\n" +
                                                                                         "   }\n";
-                                                                              :} // add String type to args/params
+                                                                              :} // add String type to args/params in order to avoid shift-reduce conflict. check if its an identifier in semantics stage 
              | IDENTIFIER:id LPAREN RPAREN LBRACE expr:e RBRACE               {:
                                                                                RESULT = "   public static String " + id + "() {\n" +
                                                                                         "       return " + e + ";\n" +
