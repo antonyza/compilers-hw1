@@ -52,7 +52,7 @@ public class ExprEvaluator {
         }
     }
 
-    // expTail -> / exp | ε
+    // expTail -> / exp | e
     private String expTail() throws IOException, ParseError {
         if (lookahead == '/') { // expTail -> / exp
             consume(lookahead); // / terminal
@@ -60,7 +60,7 @@ public class ExprEvaluator {
             String exp = exp();
 
             return exp;
-        }else if (lookahead == ')' || isEOF(lookahead)) { // expTail -> ε
+        }else if (lookahead == ')' || isEOF(lookahead)) { // expTail -> e
             return "";
         }else{
             throw new ParseError();
@@ -86,9 +86,9 @@ public class ExprEvaluator {
         }
     }
 
-    // termTail -> ** factor termTail | ε
+    // termTail -> ** factor termTail | e
     private String termTail() throws IOException, ParseError {
-        if (isEOF(lookahead) || lookahead == ')' || lookahead == '/'){ // termTail -> ε
+        if (isEOF(lookahead) || lookahead == ')' || lookahead == '/'){ // termTail -> e
             return "";
         }else if (lookahead == '*') { // termTail -> ** factor termTail
             consume(lookahead); // * terminal
@@ -127,13 +127,13 @@ public class ExprEvaluator {
         }
     }
 
-    // strTail -> str | ε
+    // strTail -> str | e
     private String strTail() throws IOException, ParseError{
         if (isLetter(lookahead)) { // strTail -> str
             String str =  str();
 
             return str;
-        }else if (isEOF(lookahead) || lookahead == ')' || lookahead == '/' || lookahead == '*'){ // strTail -> ε
+        }else if (isEOF(lookahead) || lookahead == ')' || lookahead == '/' || lookahead == '*'){ // strTail -> e
             return "";
         }else{
             throw new ParseError();
